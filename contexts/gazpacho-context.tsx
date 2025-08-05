@@ -1,0 +1,157 @@
+"use client"
+
+import type React from "react"
+import { createContext, useContext, useReducer, useEffect } from "react"
+import { GazpachoCalculator } from "@/lib/gazpacho-calculator"
+import { StorageService } from "@/lib/storage-service"
+import { translations, type Language } from "@/lib/translations"
+
+export interface Ingredient {
+  name: string
+  amount: number
+  unit: string
+  ratio: number
+}
+
+export interface GazpachoState {
+  ingredients: Ingredient[]
+  customRatios: { [key: string]: Ingredient[] }
+  currentRatioName: string
+  totalVolume: number
+  madeItCount: number
+  language: Language
+}
+
+type GazpachoAction =
+  | { type: "UPDATE_INGREDIENT"; index: number; amount: number }
+  | { type: "SET_CUSTOM_RATIO"; name: string; ingredients: Ingredient[] }
+  | { type: "LOAD_RATIO"; name: string }
+  | { type: "INCREMENT_MADE_IT" }
+  | { type: "SET_LANGUAGE"; language: Language }
+  | { type: "LOAD_STATE"; state: Partial<GazpachoState> }
+
+const defaultIngredients: Ingredient[] = [
+  { name: "tomato", amount: 1000, unit: "g", ratio: 1000 },
+  { name: "cucumber", amount: 333, unit: "g", ratio: 333 },
+  { name: "greenPepper", amount: 167, unit: "g", ratio: 167 },
+  { name: "garlic", amount: 12, unit: "g", ratio: 12 },
+  { name: "oliveOil", amount: 15, unit: "ml", ratio: 15 },
+  { name: "salt", amount: 6, unit: "g", ratio: 6 },
+  { name: "vinegar", amount: 18, unit: "ml", ratio: 18 },
+]
+
+const initialState: GazpachoState = {
+  ingredients: defaultIngredients,
+  customRatios: { "Juanje's Original": defaultIngredients },
+  currentRatioName: "Juanje's Original",
+  totalVolume: 1.551, // Approximate volume in liters
+  madeItCount: 0,
+  language: "en",
+}
+
+function gazpachoReducer(state: GazpachoState, action: GazpachoAction): GazpachoState {
+  switch (action.type) {
+    case "UPDATE_INGREDIENT": {
+      const calculator = new GazpachoCalculator(state.ingredients)
+      const newIngredients = calculator.adjustProportions(action.index, action.amount)
+      const totalVolume = calculator.calculateVolume(newIngredients)
+
+      return {
+        ...state,
+        ingredients: newIngredients,
+        totalVolume,
+      }
+    }
+
+    case "SET_CUSTOM_RATIO": {
+      const newCustomRatios = {
+        ...state.customRatios,
+        [action.name]: action.ingredients,
+      }
+
+      return {
+        ...state,
+        customRatios: newCustomRatios,
+        currentRatioName: action.name,
+        ingredients: action.ingredients,
+        totalVolume: new GazpachoCalculator(action.ingredients).calculateVolume(action.ingredients),
+      }
+    }
+
+    case "LOAD_RATIO": {
+      const ratio = state.customRatios[action.name]
+      if (!ratio) return state
+
+      const loadedIngredients = ratio.map((ing) => ({ ...ing }))
+
+      return {
+        ...state,
+        currentRatioName: action.name,
+        ingredients: loadedIngredients,
+        totalVolume: new GazpachoCalculator(loadedIngredients).calculateVolume(loadedIngredients),
+      }
+    }
+
+    case "INCREMENT_MADE_IT": {
+      return {
+        ...state,
+        madeItCount: state.madeItCount + 1,
+      }
+    }
+
+    case "SET_LANGUAGE": {
+      return {
+        ...state,
+        language: action.language,
+      }
+    }
+
+    case "LOAD_STATE": {
+      return {
+        ...state,
+        ...action.state,
+      }
+    }
+
+    default:
+      return state
+  }
+}
+
+const GazpachoContext = createContext<{
+  state: GazpachoState
+  dispatch: React.Dispatch<GazpachoAction>
+  t: (key: string) => string
+} | null>(null)
+
+export function GazpachoProvider({ children }: { children: React.ReactNode }) {
+  const [state, dispatch] = useReducer(gazpachoReducer, initialState)
+  const storage = new StorageService()
+
+  // Load saved state on mount
+  useEffect(() => {
+    const savedState = storage.loadState()
+    if (savedState) {
+      dispatch({ type: "LOAD_STATE", state: savedState })
+    }
+  }, [])
+
+  // Save state changes
+  useEffect(() => {
+    storage.saveState(state)
+  }, [state])
+
+  const t = (key: string): string => {
+    return translations[state.language]?.[key] || key
+  }
+
+  return <GazpachoContext.Provider value={{ state, dispatch, t }}>{children}</GazpachoContext.Provider>
+}
+
+export function useGazpacho() {
+  const context = useContext(GazpachoContext)
+  if (!context) {
+    throw new Error("useGazpacho must be used within a GazpachoProvider")
+  }
+  return context
+}
