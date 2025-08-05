@@ -8,6 +8,7 @@ import { CustomRatioModal } from "@/components/custom-ratio-modal"
 import { ExportButton } from "@/components/export-button"
 import { LanguageSelector } from "@/components/language-selector"
 import { ThemeSwitcher } from "@/components/theme-switcher"
+import { KoFiButton } from "@/components/ko-fi-button"
 import { ScrollText } from "lucide-react"
 
 export default function Home() {
@@ -40,6 +41,7 @@ export default function Home() {
               <div className="flex items-center justify-center gap-4 mt-6">
                 <LanguageSelector />
                 <ThemeSwitcher />
+                <KoFiButton />
               </div>
             </header>
 
@@ -71,6 +73,21 @@ export default function Home() {
                 </div>
               </div>
             </div>
+
+            {/* Footer with Ko-fi attribution */}
+            <footer className="mt-16 text-center">
+              <div className="bg-white/60 dark:bg-amber-950/60 backdrop-blur-sm rounded-lg border border-amber-200 dark:border-amber-800 p-6">
+                <p className="font-serif text-amber-700 dark:text-amber-300 mb-4">
+                  {"Created with ❤️ using Juanje's traditional Gazpacho recipe"}
+                </p>
+                <div className="flex items-center justify-center gap-4">
+                  <span className="font-serif text-sm text-amber-600 dark:text-amber-400">
+                    Enjoying this calculator?
+                  </span>
+                  <KoFiButton />
+                </div>
+              </div>
+            </footer>
           </div>
         </div>
       </GazpachoProvider>
