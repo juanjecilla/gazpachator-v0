@@ -1,7 +1,7 @@
 "use client"
 
 import type React from "react"
-import { createContext, useContext, useReducer, useEffect } from "react"
+import { createContext, useContext, useReducer, useEffect, useState } from "react"
 import { GazpachoCalculator } from "@/lib/gazpacho-calculator"
 import { StorageService } from "@/lib/storage-service"
 import { translations, type Language } from "@/lib/translations"
@@ -126,7 +126,7 @@ const GazpachoContext = createContext<{
 
 export function GazpachoProvider({ children }: { children: React.ReactNode }) {
   const [state, dispatch] = useReducer(gazpachoReducer, initialState)
-  const storage = new StorageService()
+  const [storage] = useState(() => new StorageService())
 
   // Load saved state on mount
   useEffect(() => {
@@ -134,18 +134,20 @@ export function GazpachoProvider({ children }: { children: React.ReactNode }) {
     if (savedState) {
       dispatch({ type: "LOAD_STATE", state: savedState })
     }
-  }, [])
+  }, [storage])
 
   // Save state changes
   useEffect(() => {
     storage.saveState(state)
-  }, [state])
+  }, [state, storage])
 
   const t = (key: string): string => {
     return translations[state.language]?.[key] || key
   }
 
-  return <GazpachoContext.Provider value={{ state, dispatch, t }}>{children}</GazpachoContext.Provider>
+  return (
+    <GazpachoContext.Provider value={{ state, dispatch, t }}>{children}</GazpachoContext.Provider>
+  )
 }
 
 export function useGazpacho() {

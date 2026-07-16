@@ -1,30 +1,41 @@
-# Gazpacho Recipe App
+# Gazpachator v0
 
-*Automatically synced with your [v0.dev](https://v0.dev) deployments*
+Juanje's Spanish Gazpacho recipe calculator — scale ingredients for any batch size.
 
-[![Deployed on Vercel](https://img.shields.io/badge/Deployed%20on-Vercel-black?style=for-the-badge&logo=vercel)](https://vercel.com/juanje-cillas-projects/v0-gazpacho-recipe-app)
-[![Built with v0](https://img.shields.io/badge/Built%20with-v0.dev-black?style=for-the-badge)](https://v0.dev/chat/projects/QZLBrbajbuY)
+Next.js 15 (static export) + React 19 + TypeScript + Tailwind 4 + shadcn/ui. Originally generated with [v0.dev](https://v0.dev) ([project chat](https://v0.dev/chat/projects/QZLBrbajbuY)).
 
-## Overview
+**Live:** https://juanjecilla.github.io/gazpachator-v0/
 
-This repository will stay in sync with your deployed chats on [v0.dev](https://v0.dev).
-Any changes you make to your deployed app will be automatically pushed to this repository from [v0.dev](https://v0.dev).
+## Quick start
+
+```bash
+pnpm install
+pnpm dev   # → http://localhost:3000
+```
+
+## Scripts
+
+| Command              | Purpose                            |
+| -------------------- | ---------------------------------- |
+| `pnpm dev`           | Next.js dev server                 |
+| `pnpm build`         | Static export to `out/`            |
+| `pnpm lint`          | ESLint (0 warnings)                |
+| `pnpm format`        | Prettier format all files          |
+| `pnpm type-check`    | TypeScript check                   |
+| `pnpm test`          | Vitest test suite                  |
+| `pnpm test:coverage` | Coverage report (80/75 thresholds) |
+
+## Features
+
+- Proportional recipe scaling from any ingredient
+- Custom ratio presets (save / load / delete, persisted in localStorage)
+- Volume estimation, stats panel, "made it" counter
+- 4 languages (en/es/fr/de), dark mode, recipe export
 
 ## Deployment
 
-Your project is live at:
+Push to `main` → GitHub Actions builds the static export and deploys to GitHub Pages.
 
-**[https://vercel.com/juanje-cillas-projects/v0-gazpacho-recipe-app](https://vercel.com/juanje-cillas-projects/v0-gazpacho-recipe-app)**
+## License
 
-## Build your app
-
-Continue building your app on:
-
-**[https://v0.dev/chat/projects/QZLBrbajbuY](https://v0.dev/chat/projects/QZLBrbajbuY)**
-
-## How It Works
-
-1. Create and modify your project using [v0.dev](https://v0.dev)
-2. Deploy your chats from the v0 interface
-3. Changes are automatically pushed to this repository
-4. Vercel deploys the latest version from this repository
+MIT — see [LICENSE](LICENSE).

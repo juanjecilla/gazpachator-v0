@@ -11,11 +11,11 @@ export function KoFiButton() {
   return (
     <Button
       onClick={handleKoFiClick}
-      className="bg-gradient-to-r from-red-500 to-pink-500 hover:from-red-600 hover:to-pink-600 text-white font-serif shadow-lg transition-all duration-300 hover:shadow-xl hover:scale-105"
+      className="bg-gradient-to-r from-red-500 to-pink-500 font-serif text-white shadow-lg transition-all duration-300 hover:scale-105 hover:from-red-600 hover:to-pink-600 hover:shadow-xl"
       size="sm"
     >
-      <Coffee className="w-4 h-4 mr-2" />
-      <Heart className="w-3 h-3 mr-1 fill-current" />
+      <Coffee className="mr-2 h-4 w-4" />
+      <Heart className="mr-1 h-3 w-3 fill-current" />
       Support Juanje
     </Button>
   )

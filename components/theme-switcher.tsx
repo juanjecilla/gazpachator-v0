@@ -15,8 +15,8 @@ export function ThemeSwitcher() {
 
   if (!mounted) {
     return (
-      <Button variant="outline" size="sm" className="font-serif w-10 h-10 bg-transparent">
-        <div className="w-4 h-4" />
+      <Button variant="outline" size="sm" className="h-10 w-10 bg-transparent font-serif">
+        <div className="h-4 w-4" />
       </Button>
     )
   }
@@ -30,7 +30,7 @@ export function ThemeSwitcher() {
       variant="outline"
       size="sm"
       onClick={toggleTheme}
-      className="font-serif bg-transparent border-amber-300 dark:border-amber-700 hover:bg-amber-50 dark:hover:bg-amber-950"
+      className="border-amber-300 bg-transparent font-serif hover:bg-amber-50 dark:border-amber-700 dark:hover:bg-amber-950"
     >
       {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
       <span className="sr-only">Toggle theme</span>

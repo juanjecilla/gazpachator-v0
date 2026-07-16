@@ -132,7 +132,7 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  @apply bg-amber-400 dark:bg-amber-600 rounded-full;
+  @apply rounded-full bg-amber-400 dark:bg-amber-600;
 }
 
 ::-webkit-scrollbar-thumb:hover {

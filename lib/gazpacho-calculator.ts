@@ -2,11 +2,19 @@ import type { Ingredient } from "@/contexts/gazpacho-context"
 
 // Strategy pattern for different calculation methods
 interface CalculationStrategy {
-  adjustProportions(ingredients: Ingredient[], changedIndex: number, newAmount: number): Ingredient[]
+  adjustProportions(
+    ingredients: Ingredient[],
+    changedIndex: number,
+    newAmount: number,
+  ): Ingredient[]
 }
 
 class ProportionalStrategy implements CalculationStrategy {
-  adjustProportions(ingredients: Ingredient[], changedIndex: number, newAmount: number): Ingredient[] {
+  adjustProportions(
+    ingredients: Ingredient[],
+    changedIndex: number,
+    newAmount: number,
+  ): Ingredient[] {
     const changedIngredient = ingredients[changedIndex]
     const scaleFactor = newAmount / changedIngredient.ratio
 
@@ -21,7 +29,10 @@ export class GazpachoCalculator {
   private strategy: CalculationStrategy
   private ingredients: Ingredient[]
 
-  constructor(ingredients: Ingredient[], strategy: CalculationStrategy = new ProportionalStrategy()) {
+  constructor(
+    ingredients: Ingredient[],
+    strategy: CalculationStrategy = new ProportionalStrategy(),
+  ) {
     this.ingredients = ingredients
     this.strategy = strategy
   }

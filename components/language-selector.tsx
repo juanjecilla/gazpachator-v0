@@ -2,7 +2,12 @@
 
 import { useGazpacho } from "@/contexts/gazpacho-context"
 import { Button } from "@/components/ui/button"
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
 import { Languages } from "lucide-react"
 import type { Language } from "@/lib/translations"
 
@@ -14,15 +19,15 @@ const languages: { code: Language; name: string; flag: string }[] = [
 ]
 
 export function LanguageSelector() {
-  const { state, dispatch, t } = useGazpacho()
+  const { state, dispatch } = useGazpacho()
 
   const currentLanguage = languages.find((lang) => lang.code === state.language)
 
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="outline" size="sm" className="font-serif bg-transparent">
-          <Languages className="w-4 h-4 mr-2" />
+        <Button variant="outline" size="sm" className="bg-transparent font-serif">
+          <Languages className="mr-2 h-4 w-4" />
           {currentLanguage?.flag} {currentLanguage?.name}
         </Button>
       </DropdownMenuTrigger>
