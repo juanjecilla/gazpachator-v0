@@ -1,5 +1,15 @@
 import type { Ingredient } from "@/contexts/gazpacho-context"
 
+// Percentage of the tomato base each non-tomato ingredient represents, keyed by
+// ingredient name. Tomato is always the 100% base and is therefore not stored
+// here. Mirrors gazpachator-bolt's `CustomProportions`, adapted to v0's
+// ingredient-array model: bolt keyed grams-per-kg, v0 keys percent-of-tomato so
+// the editor can present "% of tomato" directly.
+export type CustomProportions = { [ingredientName: string]: number }
+
+// The base ingredient every proportion is measured against.
+export const BASE_INGREDIENT = "tomato"
+
 // Strategy pattern for different calculation methods
 interface CalculationStrategy {
   adjustProportions(
@@ -7,6 +17,46 @@ interface CalculationStrategy {
     changedIndex: number,
     newAmount: number,
   ): Ingredient[]
+}
+
+// Derive the percentage-of-tomato proportions from a concrete ingredient array.
+// The tomato entry is skipped (it is the implicit 100% base); every other
+// ingredient's percent is `amount / tomatoAmount * 100`. Returns an empty map
+// when there is no tomato base to measure against.
+export function deriveProportions(ingredients: Ingredient[]): CustomProportions {
+  const tomato = ingredients.find((ing) => ing.name === BASE_INGREDIENT)
+  const tomatoAmount = tomato?.amount ?? 0
+  const proportions: CustomProportions = {}
+  if (tomatoAmount <= 0) return proportions
+
+  for (const ing of ingredients) {
+    if (ing.name === BASE_INGREDIENT) continue
+    proportions[ing.name] = (ing.amount / tomatoAmount) * 100
+  }
+  return proportions
+}
+
+// Custom proportions strategy: rebuild every ingredient amount from the current
+// tomato base and a set of percentages. Tomato stays fixed as the 100% base;
+// each other ingredient's amount becomes `tomatoAmount * percent / 100`, and its
+// `ratio` is re-pinned to the equivalent grams-per-1000g-of-tomato so the
+// existing proportional scaling (see ProportionalStrategy) keeps honouring the
+// edited proportions when any ingredient is later rescaled.
+export class CustomCalculationStrategy {
+  calculate(ingredients: Ingredient[], proportions: CustomProportions): Ingredient[] {
+    const tomato = ingredients.find((ing) => ing.name === BASE_INGREDIENT)
+    const tomatoAmount = tomato?.amount ?? 0
+
+    return ingredients.map((ing) => {
+      if (ing.name === BASE_INGREDIENT) return { ...ing }
+      const percent = proportions[ing.name] ?? 0
+      return {
+        ...ing,
+        amount: (tomatoAmount * percent) / 100,
+        ratio: percent * 10, // grams per 1000 g tomato
+      }
+    })
+  }
 }
 
 class ProportionalStrategy implements CalculationStrategy {

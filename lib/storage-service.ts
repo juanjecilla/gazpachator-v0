@@ -55,6 +55,11 @@ function isFavoriteIdArray(value: unknown): value is GazpachoState["favoriteIds"
   return Array.isArray(value) && value.every((id) => typeof id === "string")
 }
 
+function isCustomProportions(value: unknown): value is GazpachoState["customProportions"] {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) return false
+  return Object.values(value as Record<string, unknown>).every(isFiniteNumber)
+}
+
 function isLanguage(value: unknown): value is Language {
   return typeof value === "string" && (VALID_LANGUAGES as readonly string[]).includes(value)
 }
@@ -94,6 +99,8 @@ function validateState(raw: unknown): Partial<GazpachoState> {
   keep("language", isLanguage)
   keep("savedRecipes", isSavedRecipeArray)
   keep("favoriteIds", isFavoriteIdArray)
+  keep("customProportions", isCustomProportions)
+  keep("isCustomMode", (v): v is boolean => typeof v === "boolean")
 
   return state
 }
@@ -128,10 +135,11 @@ export class StorageService {
    *     carry no version key; they are treated as v1 and made safe purely by
    *     loadState()'s field-by-field validation — no data transform needed.
    *
-   * Recipe history (savedRecipes / favoriteIds) was added as additive fields
-   * with `[]` defaults: an older blob simply lacks the keys, and validateState
-   * keeps the reducer's default for missing fields. That is a backward-compatible
-   * shape change, so CURRENT_VERSION stays at 1 — no migration step required.
+   * Recipe history (savedRecipes / favoriteIds) and the proportion editor
+   * (customProportions / isCustomMode) were both added as additive fields with
+   * safe defaults: an older blob simply lacks the keys, and validateState keeps
+   * the reducer's default for missing fields. Those are backward-compatible
+   * shape changes, so CURRENT_VERSION stays at 1 — no migration step required.
    *
    * When a future PR changes the persisted shape, bump CURRENT_VERSION and add
    * an ordered step below, e.g.:

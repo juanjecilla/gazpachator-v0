@@ -9,6 +9,8 @@ const sampleState: GazpachoState = {
   customRatios: {},
   currentRatioName: "Juanje's Original",
   totalVolume: 1.55,
+  customProportions: { cucumber: 33.3, garlic: 1.2 },
+  isCustomMode: false,
   madeItCount: 3,
   hasMadeIt: true,
   language: "es",
@@ -202,6 +204,59 @@ describe("StorageService", () => {
 
     it("drops favoriteIds that are not a string array", () => {
       localStorage.setItem(STORAGE_KEY, JSON.stringify({ favoriteIds: [1, 2, 3] }))
+      const storage = new StorageService()
+
+      expect(storage.loadState()).toEqual({})
+      expect(warn).toHaveBeenCalled()
+    })
+  })
+
+  describe("custom-proportions validation", () => {
+    let warn: ReturnType<typeof vi.spyOn>
+
+    beforeEach(() => {
+      warn = vi.spyOn(console, "warn").mockImplementation(() => {})
+    })
+
+    afterEach(() => {
+      warn.mockRestore()
+    })
+
+    it("keeps a valid customProportions map and isCustomMode flag", () => {
+      localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify({ customProportions: { cucumber: 40, garlic: 1.5 }, isCustomMode: true }),
+      )
+      const storage = new StorageService()
+
+      const loaded = storage.loadState()
+      expect(loaded?.customProportions).toEqual({ cucumber: 40, garlic: 1.5 })
+      expect(loaded?.isCustomMode).toBe(true)
+    })
+
+    it("drops customProportions when a value is not a finite number", () => {
+      localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify({ customProportions: { cucumber: "lots" }, madeItCount: 2 }),
+      )
+      const storage = new StorageService()
+
+      const loaded = storage.loadState()
+      expect(loaded?.customProportions).toBeUndefined()
+      expect(loaded?.madeItCount).toBe(2)
+      expect(warn).toHaveBeenCalled()
+    })
+
+    it("drops customProportions when it is an array", () => {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ customProportions: [1, 2, 3] }))
+      const storage = new StorageService()
+
+      expect(storage.loadState()).toEqual({})
+      expect(warn).toHaveBeenCalled()
+    })
+
+    it("drops isCustomMode when it is not a boolean", () => {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ isCustomMode: "yes" }))
       const storage = new StorageService()
 
       expect(storage.loadState()).toEqual({})

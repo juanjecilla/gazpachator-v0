@@ -38,6 +38,11 @@ const en = {
   updateAvailable: "New version available",
   reload: "Reload",
   dismissUpdate: "Dismiss update notification",
+  customProportions: "Custom Proportions",
+  useCustomProportions: "Use custom proportions",
+  resetProportions: "Reset to default",
+  proportionHelper: "Set each ingredient as a percentage of the tomato base.",
+  tomatoBase: "Tomato (base 100%)",
 }
 
 // Union of every valid key, derived from the `en` table. Passing an unknown
@@ -82,6 +87,11 @@ export const translations: Record<Language, Record<TranslationKey, string>> = {
     updateAvailable: "Nueva versión disponible",
     reload: "Recargar",
     dismissUpdate: "Descartar notificación de actualización",
+    customProportions: "Proporciones a Medida",
+    useCustomProportions: "Usar proporciones a medida",
+    resetProportions: "Restablecer valores",
+    proportionHelper: "Define cada ingrediente como un porcentaje de la base de tomate.",
+    tomatoBase: "Tomate (base 100%)",
   },
   fr: {
     tomato: "Tomate",
@@ -118,6 +128,11 @@ export const translations: Record<Language, Record<TranslationKey, string>> = {
     updateAvailable: "Nouvelle version disponible",
     reload: "Recharger",
     dismissUpdate: "Ignorer la notification de mise à jour",
+    customProportions: "Proportions Personnalisées",
+    useCustomProportions: "Utiliser des proportions personnalisées",
+    resetProportions: "Réinitialiser par défaut",
+    proportionHelper: "Définissez chaque ingrédient en pourcentage de la base de tomate.",
+    tomatoBase: "Tomate (base 100%)",
   },
   de: {
     tomato: "Tomate",
@@ -154,5 +169,10 @@ export const translations: Record<Language, Record<TranslationKey, string>> = {
     updateAvailable: "Neue Version verfügbar",
     reload: "Neu laden",
     dismissUpdate: "Update-Benachrichtigung schließen",
+    customProportions: "Eigene Proportionen",
+    useCustomProportions: "Eigene Proportionen verwenden",
+    resetProportions: "Auf Standard zurücksetzen",
+    proportionHelper: "Lege jede Zutat als Prozentsatz der Tomatenbasis fest.",
+    tomatoBase: "Tomate (Basis 100%)",
   },
 }

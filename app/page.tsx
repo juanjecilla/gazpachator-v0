@@ -5,6 +5,7 @@ import { ThemeProvider } from "@/components/theme-provider"
 import { IngredientEditor } from "@/components/ingredient-editor"
 import { StatsPanel } from "@/components/stats-panel"
 import { CustomRatioModal } from "@/components/custom-ratio-modal"
+import { ProportionEditor } from "@/components/proportion-editor"
 import { ExportButton } from "@/components/export-button"
 import { PrintButton } from "@/components/print-button"
 import { RecipeHistoryPanel } from "@/components/recipe-history-panel"
@@ -71,6 +72,7 @@ export default function Home() {
               <div className="space-y-6">
                 <StatsPanel />
                 <div className="space-y-4 print:hidden">
+                  <ProportionEditor />
                   <CustomRatioModal />
                   <ExportButton />
                   <PrintButton />
