@@ -36,7 +36,7 @@ export function StatsPanel() {
       </Card>
 
       {/* Made It Counter */}
-      <Card className="border-2 border-amber-200 bg-white/80 backdrop-blur-sm dark:border-amber-800 dark:bg-amber-950/80">
+      <Card className="border-2 border-amber-200 bg-white/80 backdrop-blur-sm dark:border-amber-800 dark:bg-amber-950/80 print:hidden">
         <CardHeader className="pb-3">
           <CardTitle className="flex items-center gap-2 font-serif text-amber-900 dark:text-amber-100">
             <Trophy className="h-5 w-5" />

@@ -81,7 +81,7 @@ export function PwaUpdatePrompt() {
       data-testid="pwa-update-prompt"
       role="status"
       aria-live="polite"
-      className="fixed right-4 bottom-4 z-50 flex items-center gap-3 rounded-lg border-2 border-amber-300 bg-amber-50 px-4 py-3 font-serif shadow-xl dark:border-amber-700 dark:bg-amber-950"
+      className="fixed right-4 bottom-4 z-50 flex items-center gap-3 rounded-lg border-2 border-amber-300 bg-amber-50 px-4 py-3 font-serif shadow-xl dark:border-amber-700 dark:bg-amber-950 print:hidden"
     >
       <RefreshCw className="h-4 w-4 shrink-0 text-amber-700 dark:text-amber-300" />
       <span className="text-sm text-amber-900 dark:text-amber-100">{t("updateAvailable")}</span>
