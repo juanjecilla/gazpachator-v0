@@ -1,6 +1,8 @@
-import { describe, it, expect, beforeEach } from "vitest"
+import { describe, it, expect, beforeEach, vi, afterEach } from "vitest"
 import { StorageService } from "@/lib/storage-service"
 import type { GazpachoState } from "@/contexts/gazpacho-context"
+
+const STORAGE_KEY = "gazpacho-calculator-state"
 
 const sampleState: GazpachoState = {
   ingredients: [{ name: "tomato", amount: 1000, unit: "g", ratio: 1000 }],
@@ -8,6 +10,7 @@ const sampleState: GazpachoState = {
   currentRatioName: "Juanje's Original",
   totalVolume: 1.55,
   madeItCount: 3,
+  hasMadeIt: true,
   language: "es",
 }
 
@@ -34,13 +37,6 @@ describe("StorageService", () => {
     expect(storage.loadState()).toBeNull()
   })
 
-  it("returns null on corrupted JSON instead of throwing", () => {
-    localStorage.setItem("gazpacho-calculator-state", "{not json")
-    const storage = new StorageService()
-
-    expect(storage.loadState()).toBeNull()
-  })
-
   it("increments the global counter starting from 0", () => {
     const storage = new StorageService()
 
@@ -48,5 +44,104 @@ describe("StorageService", () => {
     expect(storage.incrementGlobalCounter()).toBe(1)
     expect(storage.incrementGlobalCounter()).toBe(2)
     expect(storage.getGlobalCounter()).toBe(2)
+  })
+
+  describe("loadState validation", () => {
+    let warn: ReturnType<typeof vi.spyOn>
+
+    beforeEach(() => {
+      warn = vi.spyOn(console, "warn").mockImplementation(() => {})
+    })
+
+    afterEach(() => {
+      warn.mockRestore()
+    })
+
+    it("returns null on corrupt JSON instead of throwing", () => {
+      localStorage.setItem(STORAGE_KEY, "{not json")
+      const storage = new StorageService()
+
+      expect(storage.loadState()).toBeNull()
+    })
+
+    it("returns {} when the payload is not an object", () => {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(["not", "an", "object"]))
+      const storage = new StorageService()
+
+      expect(storage.loadState()).toEqual({})
+      expect(warn).toHaveBeenCalled()
+    })
+
+    it("keeps only the valid fields from a partial payload", () => {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ madeItCount: 7, language: "fr" }))
+      const storage = new StorageService()
+
+      expect(storage.loadState()).toEqual({ madeItCount: 7, language: "fr" })
+    })
+
+    it("drops wrong-typed fields and warns, keeping the good ones", () => {
+      localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify({
+          ingredients: "not-an-array",
+          customRatios: [],
+          currentRatioName: 42,
+          totalVolume: "big",
+          madeItCount: 5,
+          hasMadeIt: "yes",
+          language: "klingon",
+        }),
+      )
+      const storage = new StorageService()
+
+      // Only the well-formed field survives; everything else is dropped.
+      expect(storage.loadState()).toEqual({ madeItCount: 5 })
+      expect(warn).toHaveBeenCalled()
+    })
+
+    it("drops an ingredients array whose entries are malformed", () => {
+      localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify({ ingredients: [{ name: "tomato", amount: "lots" }] }),
+      )
+      const storage = new StorageService()
+
+      expect(storage.loadState()).toEqual({})
+    })
+
+    it("accepts a fully valid payload unchanged", () => {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(sampleState))
+      const storage = new StorageService()
+
+      expect(storage.loadState()).toEqual(sampleState)
+      expect(warn).not.toHaveBeenCalled()
+    })
+  })
+
+  describe("user-made-it flag", () => {
+    it("defaults to false and flips to true once set", () => {
+      const storage = new StorageService()
+
+      expect(storage.getUserMadeIt()).toBe(false)
+      storage.setUserMadeIt()
+      expect(storage.getUserMadeIt()).toBe(true)
+    })
+  })
+
+  describe("schema versioning", () => {
+    it("stamps the current version on first run", () => {
+      const storage = new StorageService()
+      storage.migrate()
+
+      expect(localStorage.getItem("gazpacho-storage-version")).toBe("1")
+    })
+
+    it("leaves an already-current version untouched", () => {
+      localStorage.setItem("gazpacho-storage-version", "1")
+      const storage = new StorageService()
+      storage.migrate()
+
+      expect(localStorage.getItem("gazpacho-storage-version")).toBe("1")
+    })
   })
 })

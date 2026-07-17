@@ -1,6 +1,7 @@
 "use client"
 
 import { useGazpacho } from "@/contexts/gazpacho-context"
+import type { TranslationKey } from "@/lib/translations"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 
@@ -29,7 +30,7 @@ export function IngredientEditor() {
               htmlFor={`ingredient-${index}`}
               className="mb-2 block font-serif text-lg font-medium text-amber-900 dark:text-amber-100"
             >
-              {t(ingredient.name)}
+              {t(ingredient.name as TranslationKey)}
             </Label>
             <div className="relative">
               <div className="absolute inset-0 rounded-md bg-gradient-to-r from-amber-100 to-orange-100 opacity-20 dark:from-amber-900 dark:to-orange-900" />

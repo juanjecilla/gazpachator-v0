@@ -4,7 +4,7 @@ import type React from "react"
 import { createContext, useContext, useReducer, useEffect, useState } from "react"
 import { GazpachoCalculator } from "@/lib/gazpacho-calculator"
 import { StorageService } from "@/lib/storage-service"
-import { translations, type Language } from "@/lib/translations"
+import { translations, type Language, type TranslationKey } from "@/lib/translations"
 
 export interface Ingredient {
   name: string
@@ -19,6 +19,10 @@ export interface GazpachoState {
   currentRatioName: string
   totalVolume: number
   madeItCount: number
+  // Whether this visitor has already counted their "I've Made It!" tap.
+  // Persisted separately via StorageService's `user-made-it` flag so the
+  // counter can only be incremented once per visitor.
+  hasMadeIt: boolean
   language: Language
 }
 
@@ -46,6 +50,7 @@ const initialState: GazpachoState = {
   currentRatioName: "Juanje's Original",
   totalVolume: 1.551, // Approximate volume in liters
   madeItCount: 0,
+  hasMadeIt: false,
   language: "en",
 }
 
@@ -93,9 +98,15 @@ function gazpachoReducer(state: GazpachoState, action: GazpachoAction): Gazpacho
     }
 
     case "INCREMENT_MADE_IT": {
+      // Gate: one increment per visitor. Once they've made it, further taps
+      // are no-ops. The `hasMadeIt` flag is persisted so this holds across
+      // reloads (see StorageService.getUserMadeIt / setUserMadeIt).
+      if (state.hasMadeIt) return state
+
       return {
         ...state,
         madeItCount: state.madeItCount + 1,
+        hasMadeIt: true,
       }
     }
 
@@ -121,19 +132,24 @@ function gazpachoReducer(state: GazpachoState, action: GazpachoAction): Gazpacho
 const GazpachoContext = createContext<{
   state: GazpachoState
   dispatch: React.Dispatch<GazpachoAction>
-  t: (key: string) => string
+  t: (key: TranslationKey) => string
 } | null>(null)
 
 export function GazpachoProvider({ children }: { children: React.ReactNode }) {
   const [state, dispatch] = useReducer(gazpachoReducer, initialState)
   const [storage] = useState(() => new StorageService())
 
-  // Load saved state on mount
+  // Migrate the storage schema, then load + validate saved state on mount.
+  // The `user-made-it` flag is read independently of the state blob so the
+  // counter stays gated even for legacy payloads written before the flag.
   useEffect(() => {
-    const savedState = storage.loadState()
-    if (savedState) {
-      dispatch({ type: "LOAD_STATE", state: savedState })
-    }
+    storage.migrate()
+    const savedState = storage.loadState() ?? {}
+    const alreadyMadeIt = storage.getUserMadeIt()
+    dispatch({
+      type: "LOAD_STATE",
+      state: alreadyMadeIt ? { ...savedState, hasMadeIt: true } : savedState,
+    })
   }, [storage])
 
   // Save state changes
@@ -141,7 +157,12 @@ export function GazpachoProvider({ children }: { children: React.ReactNode }) {
     storage.saveState(state)
   }, [state, storage])
 
-  const t = (key: string): string => {
+  // Persist the "already made it" flag once this visitor has counted their tap.
+  useEffect(() => {
+    if (state.hasMadeIt) storage.setUserMadeIt()
+  }, [state.hasMadeIt, storage])
+
+  const t = (key: TranslationKey): string => {
     return translations[state.language]?.[key] || key
   }
 
