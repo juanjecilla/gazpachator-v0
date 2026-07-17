@@ -149,4 +149,149 @@ describe("GazpachoContext", () => {
     const saved = JSON.parse(localStorage.getItem("gazpacho-calculator-state") ?? "{}")
     expect(saved.madeItCount).toBe(1)
   })
+
+  describe("recipe history", () => {
+    it("starts with no saved recipes or favorites", () => {
+      const { result } = renderHook(() => useGazpacho(), { wrapper })
+
+      expect(result.current.state.savedRecipes).toEqual([])
+      expect(result.current.state.favoriteIds).toEqual([])
+    })
+
+    it("SAVE_RECIPE snapshots the current recipe newest-first with an id and timestamp", () => {
+      const { result } = renderHook(() => useGazpacho(), { wrapper })
+
+      act(() => {
+        result.current.dispatch({ type: "SAVE_RECIPE", name: "First", notes: "keep it cold" })
+      })
+      act(() => {
+        result.current.dispatch({ type: "SAVE_RECIPE", name: "Second" })
+      })
+
+      const { savedRecipes } = result.current.state
+      expect(savedRecipes).toHaveLength(2)
+      expect(savedRecipes[0].name).toBe("Second")
+      expect(savedRecipes[1].name).toBe("First")
+      expect(savedRecipes[1].notes).toBe("keep it cold")
+      expect(savedRecipes[1].currentRatioName).toBe("Juanje's Original")
+      expect(typeof savedRecipes[0].id).toBe("string")
+      expect(savedRecipes[0].id).not.toBe(savedRecipes[1].id)
+      expect(() => new Date(savedRecipes[0].createdAt).toISOString()).not.toThrow()
+      expect(savedRecipes[0].ingredients).toHaveLength(7)
+    })
+
+    it("SAVE_RECIPE omits notes when none are given", () => {
+      const { result } = renderHook(() => useGazpacho(), { wrapper })
+
+      act(() => {
+        result.current.dispatch({ type: "SAVE_RECIPE", name: "Plain" })
+      })
+
+      expect(result.current.state.savedRecipes[0].notes).toBeUndefined()
+    })
+
+    it("SAVE_RECIPE captures a snapshot that later edits do not mutate", () => {
+      const { result } = renderHook(() => useGazpacho(), { wrapper })
+
+      act(() => {
+        result.current.dispatch({ type: "SAVE_RECIPE", name: "Snapshot" })
+      })
+      act(() => {
+        result.current.dispatch({ type: "UPDATE_INGREDIENT", index: 0, amount: 5000 })
+      })
+
+      expect(result.current.state.savedRecipes[0].ingredients[0].amount).toBe(1000)
+    })
+
+    it("LOAD_SAVED restores the saved ingredients and recomputes volume", () => {
+      const { result } = renderHook(() => useGazpacho(), { wrapper })
+
+      act(() => {
+        result.current.dispatch({ type: "UPDATE_INGREDIENT", index: 0, amount: 2000 })
+        result.current.dispatch({ type: "SAVE_RECIPE", name: "Big batch" })
+      })
+      const savedVolume = result.current.state.totalVolume
+      const id = result.current.state.savedRecipes[0].id
+
+      // Change the recipe, then load the snapshot back.
+      act(() => {
+        result.current.dispatch({ type: "UPDATE_INGREDIENT", index: 0, amount: 500 })
+      })
+      expect(result.current.state.ingredients[0].amount).toBe(500)
+
+      act(() => {
+        result.current.dispatch({ type: "LOAD_SAVED", id })
+      })
+
+      expect(result.current.state.ingredients[0].amount).toBe(2000)
+      expect(result.current.state.totalVolume).toBe(savedVolume)
+    })
+
+    it("LOAD_SAVED ignores an unknown id", () => {
+      const { result } = renderHook(() => useGazpacho(), { wrapper })
+
+      act(() => {
+        result.current.dispatch({ type: "LOAD_SAVED", id: "nope" })
+      })
+
+      expect(result.current.state.ingredients[0].amount).toBe(1000)
+    })
+
+    it("DELETE_SAVED removes the recipe and drops it from favorites", () => {
+      const { result } = renderHook(() => useGazpacho(), { wrapper })
+
+      act(() => {
+        result.current.dispatch({ type: "SAVE_RECIPE", name: "Doomed" })
+      })
+      const id = result.current.state.savedRecipes[0].id
+
+      act(() => {
+        result.current.dispatch({ type: "TOGGLE_FAVORITE", id })
+      })
+      expect(result.current.state.favoriteIds).toContain(id)
+
+      act(() => {
+        result.current.dispatch({ type: "DELETE_SAVED", id })
+      })
+
+      expect(result.current.state.savedRecipes).toHaveLength(0)
+      expect(result.current.state.favoriteIds).not.toContain(id)
+    })
+
+    it("TOGGLE_FAVORITE adds then removes the id", () => {
+      const { result } = renderHook(() => useGazpacho(), { wrapper })
+
+      act(() => {
+        result.current.dispatch({ type: "SAVE_RECIPE", name: "Star me" })
+      })
+      const id = result.current.state.savedRecipes[0].id
+
+      act(() => {
+        result.current.dispatch({ type: "TOGGLE_FAVORITE", id })
+      })
+      expect(result.current.state.favoriteIds).toEqual([id])
+
+      act(() => {
+        result.current.dispatch({ type: "TOGGLE_FAVORITE", id })
+      })
+      expect(result.current.state.favoriteIds).toEqual([])
+    })
+
+    it("persists saved recipes and favorites through localStorage", () => {
+      const { result } = renderHook(() => useGazpacho(), { wrapper })
+
+      act(() => {
+        result.current.dispatch({ type: "SAVE_RECIPE", name: "Persisted" })
+      })
+      const id = result.current.state.savedRecipes[0].id
+      act(() => {
+        result.current.dispatch({ type: "TOGGLE_FAVORITE", id })
+      })
+
+      const saved = JSON.parse(localStorage.getItem("gazpacho-calculator-state") ?? "{}")
+      expect(saved.savedRecipes).toHaveLength(1)
+      expect(saved.savedRecipes[0].name).toBe("Persisted")
+      expect(saved.favoriteIds).toEqual([id])
+    })
+  })
 })
