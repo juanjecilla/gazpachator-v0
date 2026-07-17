@@ -6,6 +6,7 @@ import { IngredientEditor } from "@/components/ingredient-editor"
 import { StatsPanel } from "@/components/stats-panel"
 import { CustomRatioModal } from "@/components/custom-ratio-modal"
 import { ExportButton } from "@/components/export-button"
+import { RecipeHistoryPanel } from "@/components/recipe-history-panel"
 import { LanguageSelector } from "@/components/language-selector"
 import { ThemeSwitcher } from "@/components/theme-switcher"
 import { KoFiButton } from "@/components/ko-fi-button"
@@ -71,6 +72,7 @@ export default function Home() {
                   <CustomRatioModal />
                   <ExportButton />
                 </div>
+                <RecipeHistoryPanel />
               </div>
             </div>
 
