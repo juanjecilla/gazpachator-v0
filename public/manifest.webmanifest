@@ -1,0 +1,25 @@
+{
+  "name": "Gazpachator — Juanje's Gazpacho Calculator",
+  "short_name": "Gazpachator",
+  "description": "Calculate perfect Spanish Gazpacho proportions for any batch size",
+  "theme_color": "#d97706",
+  "background_color": "#fffbeb",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "scope": "./",
+  "start_url": "./",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
