@@ -294,4 +294,118 @@ describe("GazpachoContext", () => {
       expect(saved.favoriteIds).toEqual([id])
     })
   })
+
+  describe("custom proportions", () => {
+    it("starts out of custom mode with proportions derived from the default recipe", () => {
+      const { result } = renderHook(() => useGazpacho(), { wrapper })
+
+      expect(result.current.state.isCustomMode).toBe(false)
+      expect(result.current.state.customProportions.cucumber).toBeCloseTo(33.3, 1)
+      expect(result.current.state.customProportions.tomato).toBeUndefined()
+    })
+
+    it("TOGGLE_CUSTOM_MODE flips the flag and seeds proportions from the live recipe", () => {
+      const { result } = renderHook(() => useGazpacho(), { wrapper })
+
+      act(() => {
+        result.current.dispatch({ type: "UPDATE_INGREDIENT", index: 0, amount: 2000 })
+        result.current.dispatch({ type: "TOGGLE_CUSTOM_MODE" })
+      })
+
+      expect(result.current.state.isCustomMode).toBe(true)
+      // Percentages are base-relative, so they are unchanged by rescaling.
+      expect(result.current.state.customProportions.cucumber).toBeCloseTo(33.3, 1)
+
+      act(() => {
+        result.current.dispatch({ type: "TOGGLE_CUSTOM_MODE" })
+      })
+      expect(result.current.state.isCustomMode).toBe(false)
+    })
+
+    it("SET_CUSTOM_PROPORTIONS live-recomputes amounts and enables custom mode", () => {
+      const { result } = renderHook(() => useGazpacho(), { wrapper })
+
+      act(() => {
+        result.current.dispatch({
+          type: "SET_CUSTOM_PROPORTIONS",
+          proportions: { ...result.current.state.customProportions, cucumber: 50 },
+        })
+      })
+
+      expect(result.current.state.isCustomMode).toBe(true)
+      const cucumber = result.current.state.ingredients.find((i) => i.name === "cucumber")!
+      expect(cucumber.amount).toBe(500) // 50% of the 1000 g tomato base
+      expect(result.current.state.customProportions.cucumber).toBe(50)
+    })
+
+    it("RESET_PROPORTIONS restores the default percentages", () => {
+      const { result } = renderHook(() => useGazpacho(), { wrapper })
+
+      act(() => {
+        result.current.dispatch({
+          type: "SET_CUSTOM_PROPORTIONS",
+          proportions: { ...result.current.state.customProportions, cucumber: 80 },
+        })
+      })
+      expect(result.current.state.ingredients.find((i) => i.name === "cucumber")!.amount).toBe(800)
+
+      act(() => {
+        result.current.dispatch({ type: "RESET_PROPORTIONS" })
+      })
+
+      expect(result.current.state.customProportions.cucumber).toBeCloseTo(33.3, 1)
+      expect(
+        result.current.state.ingredients.find((i) => i.name === "cucumber")!.amount,
+      ).toBeCloseTo(333, 0)
+    })
+
+    it("a named ratio saved with custom proportions restores them on load", () => {
+      const { result } = renderHook(() => useGazpacho(), { wrapper })
+
+      // Edit proportions, then capture them as a named ratio.
+      act(() => {
+        result.current.dispatch({
+          type: "SET_CUSTOM_PROPORTIONS",
+          proportions: { ...result.current.state.customProportions, cucumber: 60 },
+        })
+      })
+      const captured = result.current.state.ingredients.map((ing) => ({
+        ...ing,
+        ratio: ing.amount,
+      }))
+      act(() => {
+        result.current.dispatch({
+          type: "SET_CUSTOM_RATIO",
+          name: "Cucumber Heavy",
+          ingredients: captured,
+        })
+      })
+
+      // Switch away, then reload the named ratio.
+      act(() => {
+        result.current.dispatch({ type: "LOAD_RATIO", name: "Juanje's Original" })
+      })
+      expect(result.current.state.customProportions.cucumber).toBeCloseTo(33.3, 1)
+
+      act(() => {
+        result.current.dispatch({ type: "LOAD_RATIO", name: "Cucumber Heavy" })
+      })
+      expect(result.current.state.customProportions.cucumber).toBeCloseTo(60, 1)
+    })
+
+    it("persists customProportions and isCustomMode through localStorage", () => {
+      const { result } = renderHook(() => useGazpacho(), { wrapper })
+
+      act(() => {
+        result.current.dispatch({
+          type: "SET_CUSTOM_PROPORTIONS",
+          proportions: { ...result.current.state.customProportions, cucumber: 45 },
+        })
+      })
+
+      const saved = JSON.parse(localStorage.getItem("gazpacho-calculator-state") ?? "{}")
+      expect(saved.isCustomMode).toBe(true)
+      expect(saved.customProportions.cucumber).toBe(45)
+    })
+  })
 })

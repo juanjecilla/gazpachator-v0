@@ -22,3 +22,20 @@ const localStorageMock = (() => {
 })()
 
 Object.defineProperty(window, "localStorage", { value: localStorageMock })
+
+// vitest's jsdom environment does not implement matchMedia — next-themes
+// (used by components/theme-provider.tsx) calls it on mount to resolve the
+// "system" theme, so provide a minimal stub for tests that render it.
+Object.defineProperty(window, "matchMedia", {
+  writable: true,
+  value: (query: string) => ({
+    matches: false,
+    media: query,
+    onchange: null,
+    addListener: () => {},
+    removeListener: () => {},
+    addEventListener: () => {},
+    removeEventListener: () => {},
+    dispatchEvent: () => false,
+  }),
+})

@@ -143,3 +143,47 @@
 .font-serif {
   font-family: "Georgia", "Times New Roman", serif;
 }
+
+/*
+ * Print recipe sheet.
+ * App chrome (header controls, action buttons, the recipe-history panel, the
+ * Made It counter, the PWA update toast, the footer, the parchment texture
+ * overlay) is hidden per-element via the Tailwind `print:hidden` utility —
+ * see app/page.tsx and the components it renders. This block only flattens
+ * what utilities can't reach cleanly: any dialog/dropdown left open when
+ * printing, the two-column layout, and decorative shadows/blur/backgrounds —
+ * so the remaining ingredients + volume/servings content reads as a clean,
+ * ink-friendly sheet regardless of the active theme (see
+ * hooks/use-print-light-theme.ts for the dark-mode handling).
+ */
+@media print {
+  /* Any dialog or dropdown left open at print time (Radix portals these to
+     document.body, outside the component tree `print:hidden` can reach). */
+  [data-slot="dialog-overlay"],
+  [data-slot="dialog-content"],
+  [data-slot="dropdown-menu-content"] {
+    display: none !important;
+  }
+
+  /* Single column: the sidebar only ever contributes the volume/servings
+     card once chrome is hidden, so stop reserving a narrow rail for it. */
+  .lg\:grid-cols-3 {
+    display: block !important;
+  }
+
+  .shadow-2xl,
+  .shadow-xl,
+  .shadow-lg,
+  .shadow-md {
+    box-shadow: none !important;
+  }
+
+  .backdrop-blur-sm {
+    backdrop-filter: none !important;
+  }
+
+  body {
+    background: white !important;
+    color: black !important;
+  }
+}
