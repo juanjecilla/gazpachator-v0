@@ -12,6 +12,17 @@ const sampleState: GazpachoState = {
   madeItCount: 3,
   hasMadeIt: true,
   language: "es",
+  savedRecipes: [
+    {
+      id: "abc-123",
+      name: "My Batch",
+      createdAt: "2026-07-17T00:00:00.000Z",
+      ingredients: [{ name: "tomato", amount: 1000, unit: "g", ratio: 1000 }],
+      currentRatioName: "Juanje's Original",
+      notes: "extra garlic",
+    },
+  ],
+  favoriteIds: ["abc-123"],
 }
 
 describe("StorageService", () => {
@@ -115,6 +126,86 @@ describe("StorageService", () => {
 
       expect(storage.loadState()).toEqual(sampleState)
       expect(warn).not.toHaveBeenCalled()
+    })
+  })
+
+  describe("recipe-history validation", () => {
+    let warn: ReturnType<typeof vi.spyOn>
+
+    beforeEach(() => {
+      warn = vi.spyOn(console, "warn").mockImplementation(() => {})
+    })
+
+    afterEach(() => {
+      warn.mockRestore()
+    })
+
+    it("round-trips saved recipes and favorites", () => {
+      const storage = new StorageService()
+      storage.saveState(sampleState)
+
+      const loaded = storage.loadState()
+      expect(loaded?.savedRecipes).toEqual(sampleState.savedRecipes)
+      expect(loaded?.favoriteIds).toEqual(["abc-123"])
+    })
+
+    it("keeps a recipe without notes", () => {
+      const storage = new StorageService()
+      const noNotes = {
+        savedRecipes: [
+          {
+            id: "id-1",
+            name: "Plain",
+            createdAt: "2026-07-17T00:00:00.000Z",
+            ingredients: [{ name: "tomato", amount: 1000, unit: "g", ratio: 1000 }],
+            currentRatioName: "Juanje's Original",
+          },
+        ],
+      }
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(noNotes))
+
+      expect(storage.loadState()?.savedRecipes).toEqual(noNotes.savedRecipes)
+      expect(warn).not.toHaveBeenCalled()
+    })
+
+    it("drops savedRecipes with malformed entries", () => {
+      localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify({ savedRecipes: [{ id: 1, name: "bad" }], madeItCount: 4 }),
+      )
+      const storage = new StorageService()
+
+      const loaded = storage.loadState()
+      expect(loaded).toEqual({ madeItCount: 4 })
+      expect(warn).toHaveBeenCalled()
+    })
+
+    it("drops a recipe whose ingredients are malformed", () => {
+      localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify({
+          savedRecipes: [
+            {
+              id: "id-1",
+              name: "Bad ings",
+              createdAt: "2026-07-17T00:00:00.000Z",
+              ingredients: [{ name: "tomato", amount: "lots" }],
+              currentRatioName: "Juanje's Original",
+            },
+          ],
+        }),
+      )
+      const storage = new StorageService()
+
+      expect(storage.loadState()).toEqual({})
+    })
+
+    it("drops favoriteIds that are not a string array", () => {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ favoriteIds: [1, 2, 3] }))
+      const storage = new StorageService()
+
+      expect(storage.loadState()).toEqual({})
+      expect(warn).toHaveBeenCalled()
     })
   })
 

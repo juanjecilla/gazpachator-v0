@@ -26,7 +26,12 @@ export function LanguageSelector() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="outline" size="sm" className="bg-transparent font-serif">
+        <Button
+          data-testid="language-trigger"
+          variant="outline"
+          size="sm"
+          className="bg-transparent font-serif"
+        >
           <Languages className="mr-2 h-4 w-4" />
           {currentLanguage?.flag} {currentLanguage?.name}
         </Button>
@@ -35,6 +40,7 @@ export function LanguageSelector() {
         {languages.map((language) => (
           <DropdownMenuItem
             key={language.code}
+            data-testid={`language-${language.code}`}
             onClick={() => dispatch({ type: "SET_LANGUAGE", language: language.code })}
             className={state.language === language.code ? "bg-amber-50 dark:bg-amber-950" : ""}
           >

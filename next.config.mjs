@@ -1,7 +1,14 @@
 /** @type {import('next').NextConfig} */
+const basePath = process.env.NODE_ENV === "production" ? "/gazpachator-v0" : ""
+
 const nextConfig = {
   output: "export",
-  basePath: process.env.NODE_ENV === "production" ? "/gazpachator-v0" : "",
+  basePath,
+  // Exposed to client code (e.g. the PWA service-worker registration) so it can
+  // build basePath-aware URLs for the SW script and its scope.
+  env: {
+    NEXT_PUBLIC_BASE_PATH: basePath,
+  },
   images: {
     unoptimized: true,
   },

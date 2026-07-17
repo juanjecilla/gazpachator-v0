@@ -13,6 +13,23 @@ export interface Ingredient {
   ratio: number
 }
 
+// A saved snapshot of the current recipe: the ingredient amounts as they were
+// when the user hit "save", plus a name, timestamp and optional notes. Loading
+// one restores the exact ingredient list and recomputes the volume.
+export interface SavedRecipe {
+  id: string
+  name: string
+  createdAt: string
+  ingredients: Ingredient[]
+  currentRatioName: string
+  notes?: string
+}
+
+// Favorites are tracked as a plain list of SavedRecipe ids (mirrors bolt's
+// `gazpacho-favorite-ids` model) so a recipe can be starred/unstarred without
+// mutating the recipe record itself.
+export type FavoriteId = string
+
 export interface GazpachoState {
   ingredients: Ingredient[]
   customRatios: { [key: string]: Ingredient[] }
@@ -24,6 +41,10 @@ export interface GazpachoState {
   // counter can only be incremented once per visitor.
   hasMadeIt: boolean
   language: Language
+  // Saved recipe snapshots, newest first. Persisted as part of the state blob.
+  savedRecipes: SavedRecipe[]
+  // Ids of the saved recipes marked as favorites.
+  favoriteIds: FavoriteId[]
 }
 
 type GazpachoAction =
@@ -33,6 +54,10 @@ type GazpachoAction =
   | { type: "INCREMENT_MADE_IT" }
   | { type: "SET_LANGUAGE"; language: Language }
   | { type: "LOAD_STATE"; state: Partial<GazpachoState> }
+  | { type: "SAVE_RECIPE"; name: string; notes?: string }
+  | { type: "LOAD_SAVED"; id: string }
+  | { type: "DELETE_SAVED"; id: string }
+  | { type: "TOGGLE_FAVORITE"; id: string }
 
 const defaultIngredients: Ingredient[] = [
   { name: "tomato", amount: 1000, unit: "g", ratio: 1000 },
@@ -52,6 +77,8 @@ const initialState: GazpachoState = {
   madeItCount: 0,
   hasMadeIt: false,
   language: "en",
+  savedRecipes: [],
+  favoriteIds: [],
 }
 
 function gazpachoReducer(state: GazpachoState, action: GazpachoAction): GazpachoState {
@@ -114,6 +141,57 @@ function gazpachoReducer(state: GazpachoState, action: GazpachoAction): Gazpacho
       return {
         ...state,
         language: action.language,
+      }
+    }
+
+    case "SAVE_RECIPE": {
+      // Snapshot the current recipe. id/createdAt are generated here; the rest
+      // is a deep-ish copy of the ingredients so later edits don't mutate it.
+      const recipe: SavedRecipe = {
+        id: crypto.randomUUID(),
+        name: action.name,
+        createdAt: new Date().toISOString(),
+        ingredients: state.ingredients.map((ing) => ({ ...ing })),
+        currentRatioName: state.currentRatioName,
+        ...(action.notes ? { notes: action.notes } : {}),
+      }
+
+      return {
+        ...state,
+        savedRecipes: [recipe, ...state.savedRecipes],
+      }
+    }
+
+    case "LOAD_SAVED": {
+      const recipe = state.savedRecipes.find((r) => r.id === action.id)
+      if (!recipe) return state
+
+      const loadedIngredients = recipe.ingredients.map((ing) => ({ ...ing }))
+
+      return {
+        ...state,
+        currentRatioName: recipe.currentRatioName,
+        ingredients: loadedIngredients,
+        totalVolume: new GazpachoCalculator(loadedIngredients).calculateVolume(loadedIngredients),
+      }
+    }
+
+    case "DELETE_SAVED": {
+      return {
+        ...state,
+        savedRecipes: state.savedRecipes.filter((r) => r.id !== action.id),
+        // Deleting a recipe also drops it from favorites.
+        favoriteIds: state.favoriteIds.filter((id) => id !== action.id),
+      }
+    }
+
+    case "TOGGLE_FAVORITE": {
+      const isFavorite = state.favoriteIds.includes(action.id)
+      return {
+        ...state,
+        favoriteIds: isFavorite
+          ? state.favoriteIds.filter((id) => id !== action.id)
+          : [...state.favoriteIds, action.id],
       }
     }
 

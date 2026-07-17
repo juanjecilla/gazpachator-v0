@@ -40,6 +40,7 @@ export function IngredientEditor() {
                 </div>
                 <Input
                   id={`ingredient-${index}`}
+                  data-testid={`ingredient-input-${ingredient.name}`}
                   type="number"
                   value={
                     ingredient.amount === 0
@@ -60,7 +61,10 @@ export function IngredientEditor() {
           </div>
 
           <div className="text-right">
-            <div className="font-serif text-sm text-amber-600 dark:text-amber-400">
+            <div
+              data-testid={`ingredient-ratio-${ingredient.name}`}
+              className="font-serif text-sm text-amber-600 dark:text-amber-400"
+            >
               Ratio:{" "}
               {state.ingredients[0].amount === 0
                 ? "0"

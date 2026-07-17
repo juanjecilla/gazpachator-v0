@@ -6,9 +6,11 @@ import { IngredientEditor } from "@/components/ingredient-editor"
 import { StatsPanel } from "@/components/stats-panel"
 import { CustomRatioModal } from "@/components/custom-ratio-modal"
 import { ExportButton } from "@/components/export-button"
+import { RecipeHistoryPanel } from "@/components/recipe-history-panel"
 import { LanguageSelector } from "@/components/language-selector"
 import { ThemeSwitcher } from "@/components/theme-switcher"
 import { KoFiButton } from "@/components/ko-fi-button"
+import { PwaUpdatePrompt } from "@/components/pwa-update-prompt"
 import { ScrollText } from "lucide-react"
 
 export default function Home() {
@@ -71,6 +73,7 @@ export default function Home() {
                   <CustomRatioModal />
                   <ExportButton />
                 </div>
+                <RecipeHistoryPanel />
               </div>
             </div>
 
@@ -90,6 +93,7 @@ export default function Home() {
             </footer>
           </div>
         </div>
+        <PwaUpdatePrompt />
       </GazpachoProvider>
     </ThemeProvider>
   )

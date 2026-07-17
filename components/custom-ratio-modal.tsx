@@ -61,6 +61,7 @@ export function CustomRatioModal() {
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogTrigger asChild>
         <Button
+          data-testid="custom-ratios-trigger"
           variant="outline"
           className="w-full border-2 border-amber-300 bg-transparent font-serif hover:bg-amber-50 dark:border-amber-700 dark:hover:bg-amber-950"
         >
@@ -83,12 +84,17 @@ export function CustomRatioModal() {
             </Label>
             <div className="flex gap-2">
               <Input
+                data-testid="ratio-name-input"
                 value={newRatioName}
                 onChange={(e) => setNewRatioName(e.target.value)}
                 placeholder="My Custom Ratio"
                 className="font-serif"
               />
-              <Button onClick={handleSaveRatio} disabled={!newRatioName.trim()}>
+              <Button
+                data-testid="save-ratio-button"
+                onClick={handleSaveRatio}
+                disabled={!newRatioName.trim()}
+              >
                 <Save className="h-4 w-4" />
               </Button>
             </div>
@@ -101,8 +107,9 @@ export function CustomRatioModal() {
             </Label>
             <div className="space-y-2">
               {Object.keys(state.customRatios).map((ratioName) => (
-                <div key={ratioName} className="flex gap-2">
+                <div key={ratioName} data-testid={`ratio-row-${ratioName}`} className="flex gap-2">
                   <Button
+                    data-testid={`load-ratio-${ratioName}`}
                     variant={state.currentRatioName === ratioName ? "default" : "outline"}
                     className="flex-1 justify-start font-serif"
                     onClick={() => handleLoadRatio(ratioName)}
@@ -112,6 +119,7 @@ export function CustomRatioModal() {
                   </Button>
                   {ratioName !== "Juanje's Original" && (
                     <Button
+                      data-testid={`delete-ratio-${ratioName}`}
                       variant="outline"
                       size="sm"
                       onClick={() => handleDeleteRatio(ratioName)}

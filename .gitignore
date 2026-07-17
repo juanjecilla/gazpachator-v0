@@ -27,3 +27,10 @@ yarn-error.log*
 next-env.d.ts
 # testing
 /coverage
+
+# playwright
+/test-results/
+/playwright-report/
+/playwright/.cache/
+/blob-report/
+/.e2e-site/
