@@ -46,7 +46,8 @@ export function StatsPanel() {
           </div>
           <Button
             onClick={handleMadeIt}
-            className="w-full bg-gradient-to-r from-amber-500 to-orange-500 font-serif text-white hover:from-amber-600 hover:to-orange-600"
+            disabled={state.hasMadeIt}
+            className="w-full bg-gradient-to-r from-amber-500 to-orange-500 font-serif text-white hover:from-amber-600 hover:to-orange-600 disabled:opacity-60"
           >
             {t("madeItButton")}
           </Button>

@@ -1,26 +1,36 @@
 export type Language = "en" | "es" | "fr" | "de"
 
-export const translations: Record<Language, Record<string, string>> = {
-  en: {
-    tomato: "Tomato",
-    cucumber: "Cucumber",
-    greenPepper: "Green Pepper",
-    garlic: "Garlic",
-    oliveOil: "Extra Virgin Olive Oil",
-    salt: "Salt",
-    vinegar: "Jerez Vinegar",
-    estimatedVolume: "Estimated Volume",
-    madeItCounter: "Times Made",
-    madeItButton: "I've Made It!",
-    customRatios: "Custom Ratios",
-    saveRatio: "Save Current Ratio",
-    loadRatio: "Load Ratio",
-    exportRecipe: "Export Recipe",
-    language: "Language",
-    theme: "Theme",
-    light: "Light",
-    dark: "Dark",
-  },
+// The `en` table is the source of truth for the set of valid translation keys.
+// `TranslationKey` is derived from it (below) so that `t()` — and every other
+// language table — is checked against exactly these keys at type-check time.
+const en = {
+  tomato: "Tomato",
+  cucumber: "Cucumber",
+  greenPepper: "Green Pepper",
+  garlic: "Garlic",
+  oliveOil: "Extra Virgin Olive Oil",
+  salt: "Salt",
+  vinegar: "Jerez Vinegar",
+  estimatedVolume: "Estimated Volume",
+  madeItCounter: "Times Made",
+  madeItButton: "I've Made It!",
+  customRatios: "Custom Ratios",
+  saveRatio: "Save Current Ratio",
+  loadRatio: "Load Ratio",
+  exportRecipe: "Export Recipe",
+  language: "Language",
+  theme: "Theme",
+  light: "Light",
+  dark: "Dark",
+}
+
+// Union of every valid key, derived from the `en` table. Passing an unknown
+// key to `t()` is a compile error; a missing or misspelled key in any of the
+// non-`en` tables below is a compile error too (Record requires all keys).
+export type TranslationKey = keyof typeof en
+
+export const translations: Record<Language, Record<TranslationKey, string>> = {
+  en,
   es: {
     tomato: "Tomate",
     cucumber: "Pepino",

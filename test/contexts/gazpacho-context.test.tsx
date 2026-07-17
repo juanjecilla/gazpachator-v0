@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach } from "vitest"
 import { renderHook, act } from "@testing-library/react"
 import type { ReactNode } from "react"
 import { GazpachoProvider, useGazpacho } from "@/contexts/gazpacho-context"
+import type { TranslationKey } from "@/lib/translations"
 
 const wrapper = ({ children }: { children: ReactNode }) => (
   <GazpachoProvider>{children}</GazpachoProvider>
@@ -43,7 +44,7 @@ describe("GazpachoContext", () => {
     expect(Object.keys(result.current.state.customRatios)).toContain("Double")
   })
 
-  it("INCREMENT_MADE_IT bumps the counter", () => {
+  it("INCREMENT_MADE_IT bumps the counter once and then gates further taps", () => {
     const { result } = renderHook(() => useGazpacho(), { wrapper })
 
     act(() => {
@@ -51,6 +52,29 @@ describe("GazpachoContext", () => {
     })
 
     expect(result.current.state.madeItCount).toBe(1)
+    expect(result.current.state.hasMadeIt).toBe(true)
+
+    // Second tap is a no-op — one increment per visitor.
+    act(() => {
+      result.current.dispatch({ type: "INCREMENT_MADE_IT" })
+    })
+
+    expect(result.current.state.madeItCount).toBe(1)
+  })
+
+  it("keeps the counter gated across reloads via the persisted user-made-it flag", () => {
+    localStorage.setItem("user-made-it", "true")
+    localStorage.setItem("gazpacho-calculator-state", JSON.stringify({ madeItCount: 9 }))
+
+    const { result } = renderHook(() => useGazpacho(), { wrapper })
+
+    expect(result.current.state.hasMadeIt).toBe(true)
+
+    act(() => {
+      result.current.dispatch({ type: "INCREMENT_MADE_IT" })
+    })
+
+    expect(result.current.state.madeItCount).toBe(9)
   })
 
   it("SET_LANGUAGE switches translations", () => {
@@ -106,7 +130,7 @@ describe("GazpachoContext", () => {
   it("t falls back to the key for unknown translations", () => {
     const { result } = renderHook(() => useGazpacho(), { wrapper })
 
-    expect(result.current.t("nonexistent-key")).toBe("nonexistent-key")
+    expect(result.current.t("nonexistent-key" as TranslationKey)).toBe("nonexistent-key")
   })
 
   it("useGazpacho throws outside the provider", () => {
