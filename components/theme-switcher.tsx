@@ -27,6 +27,7 @@ export function ThemeSwitcher() {
 
   return (
     <Button
+      data-testid="theme-toggle"
       variant="outline"
       size="sm"
       onClick={toggleTheme}
