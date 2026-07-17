@@ -34,6 +34,32 @@ function isCustomRatios(value: unknown): value is GazpachoState["customRatios"] 
   return Object.values(value as Record<string, unknown>).every(isIngredientArray)
 }
 
+function isSavedRecipe(value: unknown): value is GazpachoState["savedRecipes"][number] {
+  if (typeof value !== "object" || value === null) return false
+  const r = value as Record<string, unknown>
+  return (
+    typeof r.id === "string" &&
+    typeof r.name === "string" &&
+    typeof r.createdAt === "string" &&
+    typeof r.currentRatioName === "string" &&
+    isIngredientArray(r.ingredients) &&
+    (r.notes === undefined || typeof r.notes === "string")
+  )
+}
+
+function isSavedRecipeArray(value: unknown): value is GazpachoState["savedRecipes"] {
+  return Array.isArray(value) && value.every(isSavedRecipe)
+}
+
+function isFavoriteIdArray(value: unknown): value is GazpachoState["favoriteIds"] {
+  return Array.isArray(value) && value.every((id) => typeof id === "string")
+}
+
+function isCustomProportions(value: unknown): value is GazpachoState["customProportions"] {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) return false
+  return Object.values(value as Record<string, unknown>).every(isFiniteNumber)
+}
+
 function isLanguage(value: unknown): value is Language {
   return typeof value === "string" && (VALID_LANGUAGES as readonly string[]).includes(value)
 }
@@ -71,6 +97,10 @@ function validateState(raw: unknown): Partial<GazpachoState> {
   keep("madeItCount", isFiniteNumber)
   keep("hasMadeIt", (v): v is boolean => typeof v === "boolean")
   keep("language", isLanguage)
+  keep("savedRecipes", isSavedRecipeArray)
+  keep("favoriteIds", isFavoriteIdArray)
+  keep("customProportions", isCustomProportions)
+  keep("isCustomMode", (v): v is boolean => typeof v === "boolean")
 
   return state
 }
@@ -104,6 +134,12 @@ export class StorageService {
    *   (no key) / v0 -> v1  Baseline. Legacy blobs written before versioning
    *     carry no version key; they are treated as v1 and made safe purely by
    *     loadState()'s field-by-field validation — no data transform needed.
+   *
+   * Recipe history (savedRecipes / favoriteIds) and the proportion editor
+   * (customProportions / isCustomMode) were both added as additive fields with
+   * safe defaults: an older blob simply lacks the keys, and validateState keeps
+   * the reducer's default for missing fields. Those are backward-compatible
+   * shape changes, so CURRENT_VERSION stays at 1 — no migration step required.
    *
    * When a future PR changes the persisted shape, bump CURRENT_VERSION and add
    * an ordered step below, e.g.:

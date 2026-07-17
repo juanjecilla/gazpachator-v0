@@ -149,4 +149,263 @@ describe("GazpachoContext", () => {
     const saved = JSON.parse(localStorage.getItem("gazpacho-calculator-state") ?? "{}")
     expect(saved.madeItCount).toBe(1)
   })
+
+  describe("recipe history", () => {
+    it("starts with no saved recipes or favorites", () => {
+      const { result } = renderHook(() => useGazpacho(), { wrapper })
+
+      expect(result.current.state.savedRecipes).toEqual([])
+      expect(result.current.state.favoriteIds).toEqual([])
+    })
+
+    it("SAVE_RECIPE snapshots the current recipe newest-first with an id and timestamp", () => {
+      const { result } = renderHook(() => useGazpacho(), { wrapper })
+
+      act(() => {
+        result.current.dispatch({ type: "SAVE_RECIPE", name: "First", notes: "keep it cold" })
+      })
+      act(() => {
+        result.current.dispatch({ type: "SAVE_RECIPE", name: "Second" })
+      })
+
+      const { savedRecipes } = result.current.state
+      expect(savedRecipes).toHaveLength(2)
+      expect(savedRecipes[0].name).toBe("Second")
+      expect(savedRecipes[1].name).toBe("First")
+      expect(savedRecipes[1].notes).toBe("keep it cold")
+      expect(savedRecipes[1].currentRatioName).toBe("Juanje's Original")
+      expect(typeof savedRecipes[0].id).toBe("string")
+      expect(savedRecipes[0].id).not.toBe(savedRecipes[1].id)
+      expect(() => new Date(savedRecipes[0].createdAt).toISOString()).not.toThrow()
+      expect(savedRecipes[0].ingredients).toHaveLength(7)
+    })
+
+    it("SAVE_RECIPE omits notes when none are given", () => {
+      const { result } = renderHook(() => useGazpacho(), { wrapper })
+
+      act(() => {
+        result.current.dispatch({ type: "SAVE_RECIPE", name: "Plain" })
+      })
+
+      expect(result.current.state.savedRecipes[0].notes).toBeUndefined()
+    })
+
+    it("SAVE_RECIPE captures a snapshot that later edits do not mutate", () => {
+      const { result } = renderHook(() => useGazpacho(), { wrapper })
+
+      act(() => {
+        result.current.dispatch({ type: "SAVE_RECIPE", name: "Snapshot" })
+      })
+      act(() => {
+        result.current.dispatch({ type: "UPDATE_INGREDIENT", index: 0, amount: 5000 })
+      })
+
+      expect(result.current.state.savedRecipes[0].ingredients[0].amount).toBe(1000)
+    })
+
+    it("LOAD_SAVED restores the saved ingredients and recomputes volume", () => {
+      const { result } = renderHook(() => useGazpacho(), { wrapper })
+
+      act(() => {
+        result.current.dispatch({ type: "UPDATE_INGREDIENT", index: 0, amount: 2000 })
+        result.current.dispatch({ type: "SAVE_RECIPE", name: "Big batch" })
+      })
+      const savedVolume = result.current.state.totalVolume
+      const id = result.current.state.savedRecipes[0].id
+
+      // Change the recipe, then load the snapshot back.
+      act(() => {
+        result.current.dispatch({ type: "UPDATE_INGREDIENT", index: 0, amount: 500 })
+      })
+      expect(result.current.state.ingredients[0].amount).toBe(500)
+
+      act(() => {
+        result.current.dispatch({ type: "LOAD_SAVED", id })
+      })
+
+      expect(result.current.state.ingredients[0].amount).toBe(2000)
+      expect(result.current.state.totalVolume).toBe(savedVolume)
+    })
+
+    it("LOAD_SAVED ignores an unknown id", () => {
+      const { result } = renderHook(() => useGazpacho(), { wrapper })
+
+      act(() => {
+        result.current.dispatch({ type: "LOAD_SAVED", id: "nope" })
+      })
+
+      expect(result.current.state.ingredients[0].amount).toBe(1000)
+    })
+
+    it("DELETE_SAVED removes the recipe and drops it from favorites", () => {
+      const { result } = renderHook(() => useGazpacho(), { wrapper })
+
+      act(() => {
+        result.current.dispatch({ type: "SAVE_RECIPE", name: "Doomed" })
+      })
+      const id = result.current.state.savedRecipes[0].id
+
+      act(() => {
+        result.current.dispatch({ type: "TOGGLE_FAVORITE", id })
+      })
+      expect(result.current.state.favoriteIds).toContain(id)
+
+      act(() => {
+        result.current.dispatch({ type: "DELETE_SAVED", id })
+      })
+
+      expect(result.current.state.savedRecipes).toHaveLength(0)
+      expect(result.current.state.favoriteIds).not.toContain(id)
+    })
+
+    it("TOGGLE_FAVORITE adds then removes the id", () => {
+      const { result } = renderHook(() => useGazpacho(), { wrapper })
+
+      act(() => {
+        result.current.dispatch({ type: "SAVE_RECIPE", name: "Star me" })
+      })
+      const id = result.current.state.savedRecipes[0].id
+
+      act(() => {
+        result.current.dispatch({ type: "TOGGLE_FAVORITE", id })
+      })
+      expect(result.current.state.favoriteIds).toEqual([id])
+
+      act(() => {
+        result.current.dispatch({ type: "TOGGLE_FAVORITE", id })
+      })
+      expect(result.current.state.favoriteIds).toEqual([])
+    })
+
+    it("persists saved recipes and favorites through localStorage", () => {
+      const { result } = renderHook(() => useGazpacho(), { wrapper })
+
+      act(() => {
+        result.current.dispatch({ type: "SAVE_RECIPE", name: "Persisted" })
+      })
+      const id = result.current.state.savedRecipes[0].id
+      act(() => {
+        result.current.dispatch({ type: "TOGGLE_FAVORITE", id })
+      })
+
+      const saved = JSON.parse(localStorage.getItem("gazpacho-calculator-state") ?? "{}")
+      expect(saved.savedRecipes).toHaveLength(1)
+      expect(saved.savedRecipes[0].name).toBe("Persisted")
+      expect(saved.favoriteIds).toEqual([id])
+    })
+  })
+
+  describe("custom proportions", () => {
+    it("starts out of custom mode with proportions derived from the default recipe", () => {
+      const { result } = renderHook(() => useGazpacho(), { wrapper })
+
+      expect(result.current.state.isCustomMode).toBe(false)
+      expect(result.current.state.customProportions.cucumber).toBeCloseTo(33.3, 1)
+      expect(result.current.state.customProportions.tomato).toBeUndefined()
+    })
+
+    it("TOGGLE_CUSTOM_MODE flips the flag and seeds proportions from the live recipe", () => {
+      const { result } = renderHook(() => useGazpacho(), { wrapper })
+
+      act(() => {
+        result.current.dispatch({ type: "UPDATE_INGREDIENT", index: 0, amount: 2000 })
+        result.current.dispatch({ type: "TOGGLE_CUSTOM_MODE" })
+      })
+
+      expect(result.current.state.isCustomMode).toBe(true)
+      // Percentages are base-relative, so they are unchanged by rescaling.
+      expect(result.current.state.customProportions.cucumber).toBeCloseTo(33.3, 1)
+
+      act(() => {
+        result.current.dispatch({ type: "TOGGLE_CUSTOM_MODE" })
+      })
+      expect(result.current.state.isCustomMode).toBe(false)
+    })
+
+    it("SET_CUSTOM_PROPORTIONS live-recomputes amounts and enables custom mode", () => {
+      const { result } = renderHook(() => useGazpacho(), { wrapper })
+
+      act(() => {
+        result.current.dispatch({
+          type: "SET_CUSTOM_PROPORTIONS",
+          proportions: { ...result.current.state.customProportions, cucumber: 50 },
+        })
+      })
+
+      expect(result.current.state.isCustomMode).toBe(true)
+      const cucumber = result.current.state.ingredients.find((i) => i.name === "cucumber")!
+      expect(cucumber.amount).toBe(500) // 50% of the 1000 g tomato base
+      expect(result.current.state.customProportions.cucumber).toBe(50)
+    })
+
+    it("RESET_PROPORTIONS restores the default percentages", () => {
+      const { result } = renderHook(() => useGazpacho(), { wrapper })
+
+      act(() => {
+        result.current.dispatch({
+          type: "SET_CUSTOM_PROPORTIONS",
+          proportions: { ...result.current.state.customProportions, cucumber: 80 },
+        })
+      })
+      expect(result.current.state.ingredients.find((i) => i.name === "cucumber")!.amount).toBe(800)
+
+      act(() => {
+        result.current.dispatch({ type: "RESET_PROPORTIONS" })
+      })
+
+      expect(result.current.state.customProportions.cucumber).toBeCloseTo(33.3, 1)
+      expect(
+        result.current.state.ingredients.find((i) => i.name === "cucumber")!.amount,
+      ).toBeCloseTo(333, 0)
+    })
+
+    it("a named ratio saved with custom proportions restores them on load", () => {
+      const { result } = renderHook(() => useGazpacho(), { wrapper })
+
+      // Edit proportions, then capture them as a named ratio.
+      act(() => {
+        result.current.dispatch({
+          type: "SET_CUSTOM_PROPORTIONS",
+          proportions: { ...result.current.state.customProportions, cucumber: 60 },
+        })
+      })
+      const captured = result.current.state.ingredients.map((ing) => ({
+        ...ing,
+        ratio: ing.amount,
+      }))
+      act(() => {
+        result.current.dispatch({
+          type: "SET_CUSTOM_RATIO",
+          name: "Cucumber Heavy",
+          ingredients: captured,
+        })
+      })
+
+      // Switch away, then reload the named ratio.
+      act(() => {
+        result.current.dispatch({ type: "LOAD_RATIO", name: "Juanje's Original" })
+      })
+      expect(result.current.state.customProportions.cucumber).toBeCloseTo(33.3, 1)
+
+      act(() => {
+        result.current.dispatch({ type: "LOAD_RATIO", name: "Cucumber Heavy" })
+      })
+      expect(result.current.state.customProportions.cucumber).toBeCloseTo(60, 1)
+    })
+
+    it("persists customProportions and isCustomMode through localStorage", () => {
+      const { result } = renderHook(() => useGazpacho(), { wrapper })
+
+      act(() => {
+        result.current.dispatch({
+          type: "SET_CUSTOM_PROPORTIONS",
+          proportions: { ...result.current.state.customProportions, cucumber: 45 },
+        })
+      })
+
+      const saved = JSON.parse(localStorage.getItem("gazpacho-calculator-state") ?? "{}")
+      expect(saved.isCustomMode).toBe(true)
+      expect(saved.customProportions.cucumber).toBe(45)
+    })
+  })
 })

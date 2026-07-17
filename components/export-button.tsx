@@ -47,17 +47,20 @@ export function ExportButton() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button className="w-full bg-gradient-to-r from-green-600 to-emerald-600 font-serif text-white hover:from-green-700 hover:to-emerald-700">
+        <Button
+          data-testid="export-trigger"
+          className="w-full bg-gradient-to-r from-green-600 to-emerald-600 font-serif text-white hover:from-green-700 hover:to-emerald-700"
+        >
           <Share2 className="mr-2 h-4 w-4" />
           {t("exportRecipe")}
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent className="w-56">
-        <DropdownMenuItem onClick={handleExportText}>
+        <DropdownMenuItem data-testid="export-share" onClick={handleExportText}>
           <Share2 className="mr-2 h-4 w-4" />
           Share Recipe
         </DropdownMenuItem>
-        <DropdownMenuItem onClick={handleDownloadRecipe}>
+        <DropdownMenuItem data-testid="export-download" onClick={handleDownloadRecipe}>
           <Download className="mr-2 h-4 w-4" />
           Download as Text
         </DropdownMenuItem>

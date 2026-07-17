@@ -23,7 +23,10 @@ export function StatsPanel() {
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="font-mono text-3xl font-bold text-amber-800 dark:text-amber-200">
+          <div
+            data-testid="volume-value"
+            className="font-mono text-3xl font-bold text-amber-800 dark:text-amber-200"
+          >
             {state.totalVolume}L
           </div>
           <p className="mt-1 text-sm text-amber-600 dark:text-amber-400">
@@ -33,7 +36,7 @@ export function StatsPanel() {
       </Card>
 
       {/* Made It Counter */}
-      <Card className="border-2 border-amber-200 bg-white/80 backdrop-blur-sm dark:border-amber-800 dark:bg-amber-950/80">
+      <Card className="border-2 border-amber-200 bg-white/80 backdrop-blur-sm dark:border-amber-800 dark:bg-amber-950/80 print:hidden">
         <CardHeader className="pb-3">
           <CardTitle className="flex items-center gap-2 font-serif text-amber-900 dark:text-amber-100">
             <Trophy className="h-5 w-5" />
@@ -41,10 +44,14 @@ export function StatsPanel() {
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
-          <div className="font-mono text-2xl font-bold text-amber-800 dark:text-amber-200">
+          <div
+            data-testid="made-it-count"
+            className="font-mono text-2xl font-bold text-amber-800 dark:text-amber-200"
+          >
             {state.madeItCount}
           </div>
           <Button
+            data-testid="made-it-button"
             onClick={handleMadeIt}
             disabled={state.hasMadeIt}
             className="w-full bg-gradient-to-r from-amber-500 to-orange-500 font-serif text-white hover:from-amber-600 hover:to-orange-600 disabled:opacity-60"

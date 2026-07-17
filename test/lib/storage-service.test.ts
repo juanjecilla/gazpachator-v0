@@ -9,9 +9,22 @@ const sampleState: GazpachoState = {
   customRatios: {},
   currentRatioName: "Juanje's Original",
   totalVolume: 1.55,
+  customProportions: { cucumber: 33.3, garlic: 1.2 },
+  isCustomMode: false,
   madeItCount: 3,
   hasMadeIt: true,
   language: "es",
+  savedRecipes: [
+    {
+      id: "abc-123",
+      name: "My Batch",
+      createdAt: "2026-07-17T00:00:00.000Z",
+      ingredients: [{ name: "tomato", amount: 1000, unit: "g", ratio: 1000 }],
+      currentRatioName: "Juanje's Original",
+      notes: "extra garlic",
+    },
+  ],
+  favoriteIds: ["abc-123"],
 }
 
 describe("StorageService", () => {
@@ -115,6 +128,139 @@ describe("StorageService", () => {
 
       expect(storage.loadState()).toEqual(sampleState)
       expect(warn).not.toHaveBeenCalled()
+    })
+  })
+
+  describe("recipe-history validation", () => {
+    let warn: ReturnType<typeof vi.spyOn>
+
+    beforeEach(() => {
+      warn = vi.spyOn(console, "warn").mockImplementation(() => {})
+    })
+
+    afterEach(() => {
+      warn.mockRestore()
+    })
+
+    it("round-trips saved recipes and favorites", () => {
+      const storage = new StorageService()
+      storage.saveState(sampleState)
+
+      const loaded = storage.loadState()
+      expect(loaded?.savedRecipes).toEqual(sampleState.savedRecipes)
+      expect(loaded?.favoriteIds).toEqual(["abc-123"])
+    })
+
+    it("keeps a recipe without notes", () => {
+      const storage = new StorageService()
+      const noNotes = {
+        savedRecipes: [
+          {
+            id: "id-1",
+            name: "Plain",
+            createdAt: "2026-07-17T00:00:00.000Z",
+            ingredients: [{ name: "tomato", amount: 1000, unit: "g", ratio: 1000 }],
+            currentRatioName: "Juanje's Original",
+          },
+        ],
+      }
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(noNotes))
+
+      expect(storage.loadState()?.savedRecipes).toEqual(noNotes.savedRecipes)
+      expect(warn).not.toHaveBeenCalled()
+    })
+
+    it("drops savedRecipes with malformed entries", () => {
+      localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify({ savedRecipes: [{ id: 1, name: "bad" }], madeItCount: 4 }),
+      )
+      const storage = new StorageService()
+
+      const loaded = storage.loadState()
+      expect(loaded).toEqual({ madeItCount: 4 })
+      expect(warn).toHaveBeenCalled()
+    })
+
+    it("drops a recipe whose ingredients are malformed", () => {
+      localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify({
+          savedRecipes: [
+            {
+              id: "id-1",
+              name: "Bad ings",
+              createdAt: "2026-07-17T00:00:00.000Z",
+              ingredients: [{ name: "tomato", amount: "lots" }],
+              currentRatioName: "Juanje's Original",
+            },
+          ],
+        }),
+      )
+      const storage = new StorageService()
+
+      expect(storage.loadState()).toEqual({})
+    })
+
+    it("drops favoriteIds that are not a string array", () => {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ favoriteIds: [1, 2, 3] }))
+      const storage = new StorageService()
+
+      expect(storage.loadState()).toEqual({})
+      expect(warn).toHaveBeenCalled()
+    })
+  })
+
+  describe("custom-proportions validation", () => {
+    let warn: ReturnType<typeof vi.spyOn>
+
+    beforeEach(() => {
+      warn = vi.spyOn(console, "warn").mockImplementation(() => {})
+    })
+
+    afterEach(() => {
+      warn.mockRestore()
+    })
+
+    it("keeps a valid customProportions map and isCustomMode flag", () => {
+      localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify({ customProportions: { cucumber: 40, garlic: 1.5 }, isCustomMode: true }),
+      )
+      const storage = new StorageService()
+
+      const loaded = storage.loadState()
+      expect(loaded?.customProportions).toEqual({ cucumber: 40, garlic: 1.5 })
+      expect(loaded?.isCustomMode).toBe(true)
+    })
+
+    it("drops customProportions when a value is not a finite number", () => {
+      localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify({ customProportions: { cucumber: "lots" }, madeItCount: 2 }),
+      )
+      const storage = new StorageService()
+
+      const loaded = storage.loadState()
+      expect(loaded?.customProportions).toBeUndefined()
+      expect(loaded?.madeItCount).toBe(2)
+      expect(warn).toHaveBeenCalled()
+    })
+
+    it("drops customProportions when it is an array", () => {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ customProportions: [1, 2, 3] }))
+      const storage = new StorageService()
+
+      expect(storage.loadState()).toEqual({})
+      expect(warn).toHaveBeenCalled()
+    })
+
+    it("drops isCustomMode when it is not a boolean", () => {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ isCustomMode: "yes" }))
+      const storage = new StorageService()
+
+      expect(storage.loadState()).toEqual({})
+      expect(warn).toHaveBeenCalled()
     })
   })
 
