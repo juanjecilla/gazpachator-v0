@@ -34,6 +34,9 @@ const en = {
   confirmDelete: "Confirm delete",
   favoriteRecipe: "Toggle favorite",
   favorites: "Favorites",
+  updateAvailable: "New version available",
+  reload: "Reload",
+  dismissUpdate: "Dismiss update notification",
 }
 
 // Union of every valid key, derived from the `en` table. Passing an unknown
@@ -74,6 +77,9 @@ export const translations: Record<Language, Record<TranslationKey, string>> = {
     confirmDelete: "Confirmar eliminación",
     favoriteRecipe: "Marcar como favorita",
     favorites: "Favoritas",
+    updateAvailable: "Nueva versión disponible",
+    reload: "Recargar",
+    dismissUpdate: "Descartar notificación de actualización",
   },
   fr: {
     tomato: "Tomate",
@@ -106,6 +112,9 @@ export const translations: Record<Language, Record<TranslationKey, string>> = {
     confirmDelete: "Confirmer la suppression",
     favoriteRecipe: "Marquer comme favorite",
     favorites: "Favorites",
+    updateAvailable: "Nouvelle version disponible",
+    reload: "Recharger",
+    dismissUpdate: "Ignorer la notification de mise à jour",
   },
   de: {
     tomato: "Tomate",
@@ -138,5 +147,8 @@ export const translations: Record<Language, Record<TranslationKey, string>> = {
     confirmDelete: "Löschen bestätigen",
     favoriteRecipe: "Als Favorit markieren",
     favorites: "Favoriten",
+    updateAvailable: "Neue Version verfügbar",
+    reload: "Neu laden",
+    dismissUpdate: "Update-Benachrichtigung schließen",
   },
 }
