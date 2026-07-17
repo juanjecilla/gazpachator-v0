@@ -10,6 +10,7 @@ import { RecipeHistoryPanel } from "@/components/recipe-history-panel"
 import { LanguageSelector } from "@/components/language-selector"
 import { ThemeSwitcher } from "@/components/theme-switcher"
 import { KoFiButton } from "@/components/ko-fi-button"
+import { PwaUpdatePrompt } from "@/components/pwa-update-prompt"
 import { ScrollText } from "lucide-react"
 
 export default function Home() {
@@ -92,6 +93,7 @@ export default function Home() {
             </footer>
           </div>
         </div>
+        <PwaUpdatePrompt />
       </GazpachoProvider>
     </ThemeProvider>
   )
