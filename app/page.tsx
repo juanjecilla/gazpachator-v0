@@ -24,21 +24,21 @@ export default function Home() {
             }}
           />
 
-          <div className="relative z-10 container mx-auto px-4 py-8 max-w-4xl">
+          <div className="relative z-10 container mx-auto max-w-4xl px-4 py-8">
             {/* Header */}
-            <header className="text-center mb-12">
-              <div className="flex items-center justify-center gap-3 mb-4">
-                <ScrollText className="w-8 h-8 text-amber-700 dark:text-amber-300" />
-                <h1 className="font-serif text-4xl md:text-5xl font-bold text-amber-900 dark:text-amber-100">
+            <header className="mb-12 text-center">
+              <div className="mb-4 flex items-center justify-center gap-3">
+                <ScrollText className="h-8 w-8 text-amber-700 dark:text-amber-300" />
+                <h1 className="font-serif text-4xl font-bold text-amber-900 md:text-5xl dark:text-amber-100">
                   Gazpacho Alquímico
                 </h1>
               </div>
-              <p className="font-serif text-lg text-amber-700 dark:text-amber-300 italic">
+              <p className="font-serif text-lg text-amber-700 italic dark:text-amber-300">
                 {"Juanje's Golden Ratio • Ancient Recipe Calculator"}
               </p>
 
               {/* Controls */}
-              <div className="flex items-center justify-center gap-4 mt-6">
+              <div className="mt-6 flex items-center justify-center gap-4">
                 <LanguageSelector />
                 <ThemeSwitcher />
                 <KoFiButton />
@@ -46,15 +46,15 @@ export default function Home() {
             </header>
 
             {/* Main Content */}
-            <div className="grid lg:grid-cols-3 gap-8">
+            <div className="grid gap-8 lg:grid-cols-3">
               {/* Recipe Editor */}
               <div className="lg:col-span-2">
-                <div className="bg-white/80 dark:bg-amber-950/80 backdrop-blur-sm rounded-lg border-2 border-amber-200 dark:border-amber-800 shadow-xl">
-                  <div className="border-b border-amber-200 dark:border-amber-800 p-6">
+                <div className="rounded-lg border-2 border-amber-200 bg-white/80 shadow-xl backdrop-blur-sm dark:border-amber-800 dark:bg-amber-950/80">
+                  <div className="border-b border-amber-200 p-6 dark:border-amber-800">
                     <h2 className="font-serif text-2xl font-bold text-amber-900 dark:text-amber-100">
                       Recipe Proportions
                     </h2>
-                    <p className="text-amber-700 dark:text-amber-300 mt-2">
+                    <p className="mt-2 text-amber-700 dark:text-amber-300">
                       Adjust any ingredient to maintain perfect harmony
                     </p>
                   </div>
@@ -76,8 +76,8 @@ export default function Home() {
 
             {/* Footer with Ko-fi attribution */}
             <footer className="mt-16 text-center">
-              <div className="bg-white/60 dark:bg-amber-950/60 backdrop-blur-sm rounded-lg border border-amber-200 dark:border-amber-800 p-6">
-                <p className="font-serif text-amber-700 dark:text-amber-300 mb-4">
+              <div className="rounded-lg border border-amber-200 bg-white/60 p-6 backdrop-blur-sm dark:border-amber-800 dark:bg-amber-950/60">
+                <p className="mb-4 font-serif text-amber-700 dark:text-amber-300">
                   {"Created with ❤️ using Juanje's traditional Gazpacho recipe"}
                 </p>
                 <div className="flex items-center justify-center gap-4">

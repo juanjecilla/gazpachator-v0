@@ -5,7 +5,13 @@ import { useGazpacho } from "@/contexts/gazpacho-context"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog"
 import { Settings, Save, Upload } from "lucide-react"
 
 export function CustomRatioModal() {
@@ -43,12 +49,7 @@ export function CustomRatioModal() {
     // Create new ratios object without the deleted ratio
     const newCustomRatios = { ...state.customRatios }
     delete newCustomRatios[ratioName]
-
-    // Update the state with new ratios
-    const updatedState = {
-      ...state,
-      customRatios: newCustomRatios,
-    }
+    dispatch({ type: "LOAD_STATE", state: { customRatios: newCustomRatios } })
 
     // If we're deleting the current ratio, switch to original
     if (state.currentRatioName === ratioName) {
@@ -61,21 +62,25 @@ export function CustomRatioModal() {
       <DialogTrigger asChild>
         <Button
           variant="outline"
-          className="w-full font-serif border-2 border-amber-300 dark:border-amber-700 hover:bg-amber-50 dark:hover:bg-amber-950 bg-transparent"
+          className="w-full border-2 border-amber-300 bg-transparent font-serif hover:bg-amber-50 dark:border-amber-700 dark:hover:bg-amber-950"
         >
-          <Settings className="w-4 h-4 mr-2" />
+          <Settings className="mr-2 h-4 w-4" />
           {t("customRatios")}
         </Button>
       </DialogTrigger>
-      <DialogContent className="bg-white dark:bg-amber-950 border-2 border-amber-200 dark:border-amber-800">
+      <DialogContent className="border-2 border-amber-200 bg-white dark:border-amber-800 dark:bg-amber-950">
         <DialogHeader>
-          <DialogTitle className="font-serif text-amber-900 dark:text-amber-100">{t("customRatios")}</DialogTitle>
+          <DialogTitle className="font-serif text-amber-900 dark:text-amber-100">
+            {t("customRatios")}
+          </DialogTitle>
         </DialogHeader>
 
         <div className="space-y-6">
           {/* Save Current Ratio */}
           <div className="space-y-3">
-            <Label className="font-serif text-amber-900 dark:text-amber-100">{t("saveRatio")}</Label>
+            <Label className="font-serif text-amber-900 dark:text-amber-100">
+              {t("saveRatio")}
+            </Label>
             <div className="flex gap-2">
               <Input
                 value={newRatioName}
@@ -84,14 +89,16 @@ export function CustomRatioModal() {
                 className="font-serif"
               />
               <Button onClick={handleSaveRatio} disabled={!newRatioName.trim()}>
-                <Save className="w-4 h-4" />
+                <Save className="h-4 w-4" />
               </Button>
             </div>
           </div>
 
           {/* Load Existing Ratio */}
           <div className="space-y-3">
-            <Label className="font-serif text-amber-900 dark:text-amber-100">{t("loadRatio")}</Label>
+            <Label className="font-serif text-amber-900 dark:text-amber-100">
+              {t("loadRatio")}
+            </Label>
             <div className="space-y-2">
               {Object.keys(state.customRatios).map((ratioName) => (
                 <div key={ratioName} className="flex gap-2">
@@ -100,7 +107,7 @@ export function CustomRatioModal() {
                     className="flex-1 justify-start font-serif"
                     onClick={() => handleLoadRatio(ratioName)}
                   >
-                    <Upload className="w-4 h-4 mr-2" />
+                    <Upload className="mr-2 h-4 w-4" />
                     {ratioName}
                   </Button>
                   {ratioName !== "Juanje's Original" && (

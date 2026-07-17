@@ -4,7 +4,12 @@ import { useGazpacho } from "@/contexts/gazpacho-context"
 import { Button } from "@/components/ui/button"
 import { GazpachoCalculator } from "@/lib/gazpacho-calculator"
 import { Share2, Download } from "lucide-react"
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
 
 export function ExportButton() {
   const { state, t } = useGazpacho()
@@ -42,18 +47,18 @@ export function ExportButton() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button className="w-full bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white font-serif">
-          <Share2 className="w-4 h-4 mr-2" />
+        <Button className="w-full bg-gradient-to-r from-green-600 to-emerald-600 font-serif text-white hover:from-green-700 hover:to-emerald-700">
+          <Share2 className="mr-2 h-4 w-4" />
           {t("exportRecipe")}
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent className="w-56">
         <DropdownMenuItem onClick={handleExportText}>
-          <Share2 className="w-4 h-4 mr-2" />
+          <Share2 className="mr-2 h-4 w-4" />
           Share Recipe
         </DropdownMenuItem>
         <DropdownMenuItem onClick={handleDownloadRecipe}>
-          <Download className="w-4 h-4 mr-2" />
+          <Download className="mr-2 h-4 w-4" />
           Download as Text
         </DropdownMenuItem>
       </DropdownMenuContent>
