@@ -77,6 +77,17 @@ export default function RootLayout({
   return (
     <html lang="en">
       <head>
+        {/* Next.js static export bootstraps via inline scripts and this layout
+            injects an inline font <style>, so script-src/style-src need
+            'unsafe-inline' — the rest matches the siblings' policy. Production
+            only: `next dev` additionally needs 'unsafe-eval' (webpack/react
+            refresh), which this policy would block. */}
+        {process.env.NODE_ENV === "production" && (
+          <meta
+            httpEquiv="Content-Security-Policy"
+            content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+          />
+        )}
         <style>{`
 html {
   font-family: ${GeistSans.style.fontFamily};
