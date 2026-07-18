@@ -2,5 +2,8 @@ node_modules/
 .next/
 out/
 coverage/
+.e2e-site/
+playwright-report/
+test-results/
 pnpm-lock.yaml
 components/ui/
